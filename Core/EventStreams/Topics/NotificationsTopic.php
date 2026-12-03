@@ -13,7 +13,6 @@ use Minds\Core\Di\Di;
 use Minds\Core\EventStreams\EventInterface;
 use Minds\Core\EventStreams\NotificationEvent;
 use Minds\Core\Notifications;
-use PDOException;
 use Pulsar\Consumer;
 use Pulsar\ConsumerConfiguration;
 use Pulsar\MessageBuilder;
@@ -148,7 +147,7 @@ class NotificationsTopic extends AbstractTopic implements TopicInterface
             } catch (\Exception $e) {
                 $consumer->negativeAcknowledge($message);
                 $this->logger->error("Topic(Consume): Uncaught error: " . $e->getMessage());
-                if ($e instanceof PDOException && $e->getCode() === 2006) {
+                if (\Minds\Helpers\MySQLConnectionLost::is($e)) {
                     throw $e;
                 }
             } finally {

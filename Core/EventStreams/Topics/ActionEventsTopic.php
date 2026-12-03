@@ -11,7 +11,6 @@ use Minds\Core\EventStreams\UndeliveredEventException;
 use Minds\Entities\Entity;
 use Minds\Entities\User;
 use Minds\Helpers\MagicAttributes;
-use PDOException;
 use Pulsar\Consumer;
 use Pulsar\ConsumerConfiguration;
 use Pulsar\MessageBuilder;
@@ -168,7 +167,7 @@ class ActionEventsTopic extends AbstractTopic implements TopicInterface
                     'exception' => $e
                 ]
                 );
-                if ($e instanceof PDOException && $e->getCode() === 2006) {
+                if (\Minds\Helpers\MySQLConnectionLost::is($e)) {
                     throw $e;
                 }
             } finally {
